@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Optimizer — Builder Funnel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --navy: #1a2b3c;
+    --navy-light: #243447;
+    --olive: #5a6b3a;
+    --olive-light: #6d8046;
+    --tan: #b89b6a;
+    --tan-light: #c9ae83;
+    --cream: #f7f4ef;
+    --cream-dark: #ede9e1;
+    --white: #ffffff;
+    --text: #1a2b3c;
+    --text-muted: #6b7280;
+    --border: #ddd8ce;
+    --success: #3a7d44;
+    --success-bg: #eaf3eb;
+    --red: #b03a2e;
+    --red-bg: #fdf0ee;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--navy);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 3px solid var(--tan);
+  }
+  .header-logo {
+    width: 36px;
+    height: 36px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--white);
+    font-weight: 600;
+  }
+  .header p {
+    font-size: 12px;
+    color: var(--tan-light);
+    margin-top: 1px;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: var(--olive);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Main layout */
+  .main { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* API key bar */
+  .api-bar {
+    background: var(--navy);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .api-bar label { font-size: 13px; color: var(--tan-light); white-space: nowrap; font-weight: 500; }
+  .api-bar input {
+    flex: 1;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 13px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .api-bar input::placeholder { color: rgba(255,255,255,0.3); }
+  .api-status { font-size: 12px; white-space: nowrap; }
+  .api-status.set { color: #6fcf97; }
+  .api-status.unset { color: var(--tan-light); }
+
+  /* Drop zone */
+  .drop-zone {
+    border: 2px dashed var(--tan);
+    border-radius: 14px;
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--white);
+    margin-bottom: 1.5rem;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    background: var(--cream-dark);
+    border-color: var(--olive);
+  }
+  .drop-zone svg { margin-bottom: 12px; }
+  .drop-zone .dz-label { font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .drop-zone .dz-sub { font-size: 13px; color: var(--text-muted); }
+  #file-input { display: none; }
+
+  /* Settings grid */
+  .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--olive);
+    margin-bottom: 10px;
+  }
+
+  /* Resize mode */
+  .mode-tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+  .mode-tab {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    background: var(--cream);
+    color: var(--text-muted);
+    border: none;
+    transition: all 0.15s;
+  }
+  .mode-tab.active { background: var(--navy); color: var(--white); }
+  .mode-tab:first-child { border-right: 1px solid var(--border); }
+
+  .mode-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+
+  /* Dimension inputs */
+  .dim-row { display: flex; gap: 8px; align-items: center; }
+  .dim-row input {
+    width: 80px;
+    padding: 7px 10px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .dim-row span { font-size: 13px; color: var(--text-muted); }
+
+  /* Preset buttons */
+  .preset-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .preset-btn {
+    font-size: 11px;
+    padding: 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--cream);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.1s;
+    white-space: nowrap;
+  }
+  .preset-btn:hover { border-color: var(--tan); color: var(--navy); }
+  .preset-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+  /* Format + Quality */
+  .format-row { display: flex; gap: 5px; margin-bottom: 12px; }
+  .fmt-btn {
+    flex: 1;
+    padding: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--cream);
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.1s;
+  }
+  .fmt-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+  .quality-row { display: flex; align-items: center; gap: 10px; }
+  .quality-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--olive);
+  }
+  .quality-val { font-size: 13px; font-weight: 600; min-width: 38px; color: var(--navy); }
+  .quality-note { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+
+  /* AI naming card */
+  .ai-card { margin-bottom: 14px; }
+  .ai-card .card-title { color: var(--tan); }
+  .ai-toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .toggle-switch {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: var(--border);
+    border-radius: 22px;
+    transition: 0.2s;
+  }
+  .toggle-slider:before {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: var(--olive); }
+  .toggle-switch input:checked + .toggle-slider:before { transform: translateX(16px); }
+  .toggle-label { font-size: 13px; font-weight: 500; color: var(--navy); }
+  .toggle-sub { font-size: 12px; color: var(--text-muted); }
+
+  .ai-context-wrap { display: none; }
+  .ai-context-wrap.visible { display: block; }
+  .ai-context-wrap textarea {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    resize: vertical;
+    min-height: 60px;
+    line-height: 1.5;
+  }
+  .ai-hint { font-size: 11px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
+
+  /* Manual prefix */
+  .prefix-row input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .prefix-hint { font-size: 11px; color: var(--text-muted); margin-top: 5px; line-height: 1.5; }
+
+  /* Queue */
+  .queue { margin-bottom: 1rem; }
+  .queue-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 7px;
+    transition: border-color 0.2s;
+  }
+  .queue-item.done { border-color: var(--olive); }
+  .queue-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .queue-info { flex: 1; min-width: 0; }
+  .queue-name { font-size: 13px; font-weight: 600; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .queue-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .queue-ai-name { font-size: 11px; color: var(--olive); margin-top: 3px; font-style: italic; }
+  .queue-status { font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .status-ready { color: var(--text-muted); }
+  .status-processing { color: var(--tan); }
+  .status-naming { color: var(--olive); }
+  .status-done { color: var(--success); }
+  .status-error { color: var(--red); }
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--border);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.1s;
+  }
+  .remove-btn:hover { color: var(--red); }
+
+  /* Stats summary */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+  .stat-val { font-size: 20px; font-weight: 600; color: var(--navy); margin-top: 2px; }
+  .stat-val.good { color: var(--success); }
+
+  /* Actions */
+  .action-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 11px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-secondary {
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--olive);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-secondary:hover { background: var(--olive-light); }
+  .btn-ghost {
+    padding: 11px 16px;
+    font-size: 13px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ghost:hover { background: var(--cream-dark); }
+
+  /* Progress bar */
+  .progress-wrap { margin: 1rem 0; display: none; }
+  .progress-bar-bg { background: var(--cream-dark); border-radius: 10px; height: 6px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--olive); border-radius: 10px; transition: width 0.3s; width: 0%; }
+  .progress-label { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .settings-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <svg class="header-logo" viewBox="0 0 36 36" fill="none">
+    <rect width="36" height="36" rx="8" fill="#5a6b3a"/>
+    <path d="M8 26 C8 16 14 10 18 10 C22 10 28 16 28 26" stroke="#b89b6a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M13 26 C13 20 15 16 18 16 C21 16 23 20 23 26" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </svg>
+  <div>
+    <h1>Image Optimizer</h1>
+    <p>Builder Funnel Internal Tool</p>
+  </div>
+  <div class="header-badge">Team Only</div>
+</div>
+
+<div class="main">
+
+  <!-- API Key -->
+  <div class="api-bar">
+    <label>Claude API Key</label>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off">
+    <span class="api-status unset" id="api-status">Not set — AI naming disabled</span>
+  </div>
+
+  <!-- Drop zone -->
+  <div class="drop-zone" id="drop-zone">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="10" fill="#ede9e1"/>
+      <path d="M12 28h16M20 12v14M14 18l6-6 6 6" stroke="#5a6b3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="dz-label">Drop images here or click to select</div>
+    <div class="dz-sub">JPG, PNG, WebP — batch supported, no limits</div>
+    <input type="file" id="file-input" multiple accept="image/*">
+  </div>
+
+  <!-- Queue -->
+  <div id="queue" class="queue"></div>
+
+  <!-- Settings -->
+  <div class="settings-grid">
+
+    <!-- Resize mode -->
+    <div class="card">
+      <div class="card-title">Resize mode</div>
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="mode-width" onclick="setMode('width')">Width only</button>
+        <button class="mode-tab" id="mode-crop" onclick="setMode('crop')">Crop to fit</button>
+      </div>
+      <div class="mode-desc" id="mode-desc">Scales proportionally to your target width. Height adjusts automatically — no white bars, no cropping.</div>
+      <div class="dim-row" id="dim-width-row">
+        <span style="font-size:13px;color:var(--text-muted);">Width</span>
+        <input type="number" id="target-width" value="2000" min="1" max="8000">
+        <span>px</span>
+      </div>
+      <div class="dim-row" id="dim-crop-row" style="display:none;">
+        <input type="number" id="crop-w" value="1200" min="1">
+        <span>×</span>
+        <input type="number" id="crop-h" value="630" min="1">
+        <span>px</span>
+      </div>
+      <div class="preset-wrap" id="preset-wrap">
+        <div class="preset-btn" onclick="setPreset(2000,0,'width')">2000px</div>
+        <div class="preset-btn" onclick="setPreset(1280,0,'width')">1280px</div>
+        <div class="preset-btn" onclick="setPreset(800,0,'width')">800px</div>
+        <div class="preset-btn" onclick="setPreset(1200,630,'crop')">FB 1200×630</div>
+        <div class="preset-btn" onclick="setPreset(1080,1080,'crop')">IG 1080×1080</div>
+        <div class="preset-btn" onclick="setPreset(1080,1920,'crop')">Story</div>
+      </div>
+    </div>
+
+    <!-- Format + quality -->
+    <div class="card">
+      <div class="card-title">Format & quality</div>
+      <div class="format-row" id="format-row">
+        <div class="fmt-btn active" data-fmt="webp">WebP</div>
+        <div class="fmt-btn" data-fmt="jpeg">JPG</div>
+        <div class="fmt-btn" data-fmt="png">PNG</div>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:500;">Quality</div>
+        <div class="quality-row">
+          <input type="range" id="quality" min="10" max="100" value="85" step="1">
+          <span class="quality-val" id="quality-val">85%</span>
+        </div>
+        <div class="quality-note">85% recommended — good balance of quality and file size</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AI naming -->
+  <div class="card ai-card">
+    <div class="card-title">✦ AI file naming (Claude)</div>
+    <div class="ai-toggle-row">
+      <label class="toggle-switch">
+        <input type="checkbox" id="ai-toggle">
+        <span class="toggle-slider"></span>
+      </label>
+      <div>
+        <div class="toggle-label">Auto-generate SEO filenames with AI</div>
+        <div class="toggle-sub">Claude analyzes each image and creates a unique, descriptive filename</div>
+      </div>
+    </div>
+    <div class="ai-context-wrap" id="ai-context-wrap">
+      <textarea id="ai-context" placeholder="Add context to improve filenames e.g. 'design-build remodeler in Colorado Springs, kitchen and bathroom renovations'"></textarea>
+      <div class="ai-hint">Claude will analyze each image and combine your context with what it sees to generate keywords-rich filenames like <strong>colorado-springs-kitchen-remodel-white-cabinets.webp</strong></div>
+    </div>
+  </div>
+
+  <!-- Manual prefix fallback -->
+  <div class="card" style="margin-bottom:1.25rem;" id="manual-prefix-card">
+    <div class="card-title">Manual file prefix</div>
+    <div class="prefix-row">
+      <input type="text" id="filename-prefix" placeholder="e.g. builder-funnel-remodel">
+    </div>
+    <div class="prefix-hint">Leave blank to keep original names. With a prefix: <strong>builder-funnel-remodel-1.webp</strong>, <strong>builder-funnel-remodel-2.webp</strong>, etc. Ignored when AI naming is on.</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" id="stats-row" style="display:none;">
+    <div class="stat-card"><div class="stat-label">Images</div><div class="stat-val" id="stat-count">—</div></div>
+    <div class="stat-card"><div class="stat-label">Original size</div><div class="stat-val" id="stat-original">—</div></div>
+    <div class="stat-card"><div class="stat-label">Optimized size</div><div class="stat-val" id="stat-new">—</div></div>
+    <div class="stat-card"><div class="stat-label">Space saved</div><div class="stat-val good" id="stat-saved">—</div></div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    <div class="progress-label" id="progress-label">Processing...</div>
+  </div>
+
+  <!-- Actions -->
+  <div class="action-row">
+    <button class="btn-primary" id="process-btn" disabled>Optimize images</button>
+    <button class="btn-secondary" id="download-btn" style="display:none;">Download ZIP</button>
+    <button class="btn-ghost" id="clear-btn" style="display:none;">Clear all</button>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function() {
+
+  // State
+  let files = [];
+  let processedBlobs = [];
+  let aiNames = [];
+  let resizeMode = 'width';
+  let selectedFormat = 'webp';
+
+  // Elements
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const queueEl = document.getElementById('queue');
+  const processBtn = document.getElementById('process-btn');
+  const downloadBtn = document.getElementById('download-btn');
+  const clearBtn = document.getElementById('clear-btn');
+  const qualitySlider = document.getElementById('quality');
+  const qualityValEl = document.getElementById('quality-val');
+  const prefixInput = document.getElementById('filename-prefix');
+  const statsRow = document.getElementById('stats-row');
+  const progressWrap = document.getElementById('progress-wrap');
+  const progressFill = document.getElementById('progress-fill');
+  const progressLabel = document.getElementById('progress-label');
+  const apiKeyInput = document.getElementById('api-key-input');
+  const apiStatus = document.getElementById('api-status');
+  const aiToggle = document.getElementById('ai-toggle');
+  const aiContextWrap = document.getElementById('ai-context-wrap');
+
+  // API key
+  apiKeyInput.addEventListener('input', () => {
+    const val = apiKeyInput.value.trim();
+    if (val.startsWith('sk-ant-')) {
+      apiStatus.textContent = 'API key set — AI naming ready';
+      apiStatus.className = 'api-status set';
+    } else if (val.length > 0) {
+      apiStatus.textContent = 'Key format looks off (should start with sk-ant-)';
+      apiStatus.className = 'api-status unset';
+    } else {
+      apiStatus.textContent = 'Not set — AI naming disabled';
+      apiStatus.className = 'api-status unset';
+    }
+  });
+
+  // AI toggle
+  aiToggle.addEventListener('change', () => {
+    aiContextWrap.classList.toggle('visible', aiToggle.checked);
+    document.getElementById('manual-prefix-card').style.opacity = aiToggle.checked ? '0.4' : '1';
+  });
+
+  // Quality slider
+  qualitySlider.addEventListener('input', () => {
+    qualityValEl.textContent = qualitySlider.value + '%';
+  });
+
+  // Resize mode
+  window.setMode = function(mode) {
+    resizeMode = mode;
+    document.getElementById('mode-width').classList.toggle('active', mode === 'width');
+    document.getElementById('mode-crop').classList.toggle('active', mode === 'crop');
+    document.getElementById('dim-width-row').style.display = mode === 'width' ? 'flex' : 'none';
+    document.getElementById('dim-crop-row').style.display = mode === 'crop' ? 'flex' : 'none';
+    document.getElementById('mode-desc').textContent = mode === 'width'
+      ? 'Scales proportionally to your target width. Height adjusts automatically — no white bars, no cropping.'
+      : 'Fills exact dimensions. Image is cropped from center to fit — ideal for social media.';
+  };
+
+  window.setPreset = function(w, h, mode) {
+    setMode(mode);
+    if (mode === 'width') {
+      document.getElementById('target-width').value = w;
+    } else {
+      document.getElementById('crop-w').value = w;
+      document.getElementById('crop-h').value = h;
+    }
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  };
+
+  // Format buttons
+  document.querySelectorAll('.fmt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fmt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedFormat = btn.dataset.fmt;
+    });
+  });
+
+  // Drop zone
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    addFiles([...e.dataTransfer.files].filter(f => f.type.startsWith('image/')));
+  });
+  fileInput.addEventListener('change', () => { addFiles([...fileInput.files]); fileInput.value = ''; });
+
+  function addFiles(newFiles) {
+    newFiles.forEach(f => {
+      if (!files.find(x => x.name === f.name && x.size === f.size)) files.push(f);
+    });
+    processedBlobs = [];
+    aiNames = [];
+    renderQueue();
+    processBtn.disabled = files.length === 0;
+    clearBtn.style.display = files.length ? 'inline-block' : 'none';
+    downloadBtn.style.display = 'none';
+    statsRow.style.display = 'none';
+  }
+
+  function formatSize(bytes) {
+    if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+    return Math.round(bytes / 1024) + ' KB';
+  }
+
+  function renderQueue() {
+    if (!files.length) { queueEl.innerHTML = ''; return; }
+    queueEl.innerHTML = files.map((f, i) => {
+      const url = URL.createObjectURL(f);
+      const blob = processedBlobs[i];
+      const aiName = aiNames[i];
+      const statusClass = blob ? 'status-done' : 'status-ready';
+      const statusText = blob ? '✓ Done — ' + formatSize(blob.size) : 'Ready';
+      const saving = blob ? Math.round((1 - blob.size / f.size) * 100) : null;
+      return `<div class="queue-item${blob ? ' done' : ''}" id="qi-${i}">
+        <img class="queue-thumb" src="${url}" alt="">
+        <div class="queue-info">
+          <div class="queue-name">${f.name}</div>
+          <div class="queue-meta">
+            <span>${formatSize(f.size)} original</span>
+            ${blob ? `<span style="color:var(--success)">→ ${formatSize(blob.size)} (${saving}% saved)</span>` : ''}
+          </div>
+          ${aiName ? `<div class="queue-ai-name">✦ ${aiName}</div>` : ''}
+        </div>
+        <span class="queue-status ${statusClass}" id="qs-${i}">${statusText}</span>
+        <button class="remove-btn" onclick="removeFile(${i})">×</button>
+      </div>`;
+    }).join('');
+  }
+
+  window.removeFile = function(i) {
+    files.splice(i, 1);
+    processedBlobs.splice(i, 1);
+    aiNames.splice(i, 1);
+    renderQueue();
+    processBtn.disabled = files.length === 0;
+    clearBtn.style.display = files.length ? 'inline-block' : 'none';
+    if (!files.length) { downloadBtn.style.display = 'none'; statsRow.style.display = 'none'; }
+  };
+
+  clearBtn.addEventListener('click', () => {
+    files = []; processedBlobs = []; aiNames = [];
+    renderQueue();
+    processBtn.disabled = true;
+    clearBtn.style.display = 'none';
+    downloadBtn.style.display = 'none';
+    statsRow.style.display = 'none';
+    progressWrap.style.display = 'none';
+  });
+
+  // Process image
+  async function processImage(file) {
+    return new Promise(resolve => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        let cw, ch;
+        if (resizeMode === 'width') {
+          const tw = parseInt(document.getElementById('target-width').value) || img.width;
+          const scale = Math.min(tw / img.width, 1);
+          cw = Math.round(img.width * scale);
+          ch = Math.round(img.height * scale);
+        } else {
+          cw = parseInt(document.getElementById('crop-w').value) || img.width;
+          ch = parseInt(document.getElementById('crop-h').value) || img.height;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        if (resizeMode === 'crop') {
+          const scale = Math.max(cw / img.width, ch / img.height);
+          const sw = img.width * scale;
+          const sh = img.height * scale;
+          const ox = (cw - sw) / 2;
+          const oy = (ch - sh) / 2;
+          ctx.drawImage(img, ox, oy, sw, sh);
+        } else {
+          ctx.drawImage(img, 0, 0, cw, ch);
+        }
+        const mime = selectedFormat === 'png' ? 'image/png' : selectedFormat === 'jpeg' ? 'image/jpeg' : 'image/webp';
+        const q = parseInt(qualitySlider.value) / 100;
+        canvas.toBlob(blob => { URL.revokeObjectURL(url); resolve(blob); }, mime, q);
+      };
+      img.src = url;
+    });
+  }
+
+  // AI naming via Claude API
+  async function getAIFileName(file, context) {
+    const apiKey = apiKeyInput.value.trim();
+    if (!apiKey || !aiToggle.checked) return null;
+    try {
+      const base64 = await fileToBase64(file);
+      const mediaType = file.type || 'image/jpeg';
+      const contextNote = context ? `Context about these images: ${context}. ` : '';
+      const prompt = `${contextNote}Look at this image and generate a single SEO-optimized filename (no extension, use hyphens, lowercase, 4-8 words). Make it descriptive of what you actually see in the image. Include relevant keywords from the context if applicable. Return ONLY the filename, nothing else.`;
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 60,
+          messages: [{ role: 'user', content: [
+            { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+            { type: 'text', text: prompt }
+          ]}]
+        })
+      });
+      const data = await res.json();
+      const raw = data?.content?.[0]?.text?.trim() || '';
+      return raw.replace(/[^a-z0-9-]/gi, '-').replace(/-+/g, '-').toLowerCase().replace(/^-|-$/g, '');
+    } catch (e) {
+      console.error('AI naming error:', e);
+      return null;
+    }
+  }
+
+  function fileToBase64(file) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(',')[1]);
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  // Main process
+  processBtn.addEventListener('click', async () => {
+    processBtn.disabled = true;
+    processBtn.textContent = 'Processing...';
+    processedBlobs = [];
+    aiNames = [];
+    downloadBtn.style.display = 'none';
+    statsRow.style.display = 'none';
+    progressWrap.style.display = 'block';
+
+    const context = document.getElementById('ai-context').value.trim();
+    const useAI = aiToggle.checked && apiKeyInput.value.trim().startsWith('sk-ant-');
+    let totalOrig = 0, totalNew = 0;
+
+    for (let i = 0; i < files.length; i++) {
+      const pct = Math.round((i / files.length) * 100);
+      progressFill.style.width = pct + '%';
+      progressLabel.textContent = `Processing ${i + 1} of ${files.length}...`;
+
+      const statusEl = document.getElementById(`qs-${i}`);
+      if (statusEl) { statusEl.textContent = 'Optimizing...'; statusEl.className = 'queue-status status-processing'; }
+
+      totalOrig += files[i].size;
+      const blob = await processImage(files[i]);
+      processedBlobs.push(blob);
+      totalNew += blob.size;
+
+      if (useAI) {
+        if (statusEl) { statusEl.textContent = 'AI naming...'; statusEl.className = 'queue-status status-naming'; }
+        const name = await getAIFileName(files[i], context);
+        aiNames.push(name);
+      } else {
+        aiNames.push(null);
+      }
+
+      renderQueue();
+    }
+
+    progressFill.style.width = '100%';
+    progressLabel.textContent = 'Done!';
+    setTimeout(() => { progressWrap.style.display = 'none'; }, 1200);
+
+    processBtn.textContent = 'Optimize images';
+    processBtn.disabled = false;
+    downloadBtn.style.display = 'inline-block';
+
+    const saved = Math.max(0, totalOrig - totalNew);
+    const pct = totalOrig > 0 ? Math.round((saved / totalOrig) * 100) : 0;
+    document.getElementById('stat-count').textContent = files.length;
+    document.getElementById('stat-original').textContent = formatSize(totalOrig);
+    document.getElementById('stat-new').textContent = formatSize(totalNew);
+    document.getElementById('stat-saved').textContent = formatSize(saved) + ' (' + pct + '%)';
+    statsRow.style.display = 'grid';
+  });
+
+  // Download
+  downloadBtn.addEventListener('click', async () => {
+    if (!processedBlobs.length) return;
+    const ext = selectedFormat === 'jpeg' ? 'jpg' : selectedFormat;
+    const prefix = prefixInput.value.trim().replace(/\s+/g, '-').toLowerCase();
+
+    if (processedBlobs.length === 1) {
+      const name = aiNames[0] || (prefix ? `${prefix}-1` : files[0].name.replace(/\.[^.]+$/, ''));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(processedBlobs[0]);
+      a.download = `${name}.${ext}`;
+      a.click();
+      return;
+    }
+
+    downloadBtn.textContent = 'Zipping...';
+    const zip = new JSZip();
+    processedBlobs.forEach((blob, i) => {
+      const base = files[i].name.replace(/\.[^.]+$/, '');
+      const name = aiNames[i] || (prefix ? `${prefix}-${i + 1}` : `${base}-optimized`);
+      zip.file(`${name}.${ext}`, blob);
+    });
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zipBlob);
+    a.download = prefix ? `${prefix}-images.zip` : 'optimized-images.zip';
+    a.click();
+    downloadBtn.textContent = 'Download ZIP';
+  });
+
+})();
+</script>
+</body>
+</html>
