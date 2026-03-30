@@ -44,21 +44,14 @@
     gap: 14px;
     border-bottom: 3px solid var(--tan);
   }
-  .header-logo {
-    width: 36px;
-    height: 36px;
-  }
+  .header-logo { width: 36px; height: 36px; }
   .header h1 {
     font-family: 'Playfair Display', serif;
     font-size: 20px;
     color: var(--white);
     font-weight: 600;
   }
-  .header p {
-    font-size: 12px;
-    color: var(--tan-light);
-    margin-top: 1px;
-  }
+  .header p { font-size: 12px; color: var(--tan-light); margin-top: 1px; }
   .header-badge {
     margin-left: auto;
     background: var(--olive);
@@ -110,10 +103,7 @@
     background: var(--white);
     margin-bottom: 1.5rem;
   }
-  .drop-zone:hover, .drop-zone.drag-over {
-    background: var(--cream-dark);
-    border-color: var(--olive);
-  }
+  .drop-zone:hover, .drop-zone.drag-over { background: var(--cream-dark); border-color: var(--olive); }
   .drop-zone svg { margin-bottom: 12px; }
   .drop-zone .dz-label { font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
   .drop-zone .dz-sub { font-size: 13px; color: var(--text-muted); }
@@ -153,7 +143,6 @@
   }
   .mode-tab.active { background: var(--navy); color: var(--white); }
   .mode-tab:first-child { border-right: 1px solid var(--border); }
-
   .mode-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
 
   /* Dimension inputs */
@@ -202,12 +191,8 @@
     transition: all 0.1s;
   }
   .fmt-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
-
   .quality-row { display: flex; align-items: center; gap: 10px; }
-  .quality-row input[type="range"] {
-    flex: 1;
-    accent-color: var(--olive);
-  }
+  .quality-row input[type="range"] { flex: 1; accent-color: var(--olive); }
   .quality-val { font-size: 13px; font-weight: 600; min-width: 38px; color: var(--navy); }
   .quality-note { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
 
@@ -279,17 +264,20 @@
   /* Queue */
   .queue { margin-bottom: 1rem; }
   .queue-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
     background: var(--white);
     border: 1px solid var(--border);
     border-radius: 10px;
     margin-bottom: 7px;
+    overflow: hidden;
     transition: border-color 0.2s;
   }
   .queue-item.done { border-color: var(--olive); }
+  .queue-item-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+  }
   .queue-thumb {
     width: 44px;
     height: 44px;
@@ -320,6 +308,76 @@
     transition: color 0.1s;
   }
   .remove-btn:hover { color: var(--red); }
+
+  /* Alt text row */
+  .alt-text-row {
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 14px 10px 14px;
+    border-top: 1px dashed var(--border);
+    background: #fafaf8;
+    animation: fadeSlideIn 0.25s ease;
+  }
+  .alt-text-row.visible { display: flex; }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .alt-text-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--tan);
+    white-space: nowrap;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+  .alt-text-content {
+    flex: 1;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+    font-style: italic;
+    padding: 3px 8px;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: text;
+    min-height: 28px;
+  }
+  .alt-text-content.generating {
+    color: var(--text-muted);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+  .copy-alt-btn {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .copy-alt-btn:hover { background: var(--navy-light); }
+  .copy-alt-btn.copied {
+    background: var(--success);
+    transform: scale(0.97);
+  }
+  .copy-alt-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
   /* Stats summary */
   .stats-row {
@@ -413,7 +471,7 @@
   <div class="api-bar">
     <label>Claude API Key</label>
     <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off">
-    <span class="api-status unset" id="api-status">Not set — AI naming disabled</span>
+    <span class="api-status unset" id="api-status">Not set — AI naming & alt text disabled</span>
   </div>
 
   <!-- Drop zone -->
@@ -482,22 +540,22 @@
 
   </div>
 
-  <!-- AI naming -->
+  <!-- AI naming + alt text -->
   <div class="card ai-card">
-    <div class="card-title">✦ AI file naming (Claude)</div>
+    <div class="card-title">✦ AI file naming & alt text (Claude)</div>
     <div class="ai-toggle-row">
       <label class="toggle-switch">
         <input type="checkbox" id="ai-toggle">
         <span class="toggle-slider"></span>
       </label>
       <div>
-        <div class="toggle-label">Auto-generate SEO filenames with AI</div>
-        <div class="toggle-sub">Claude analyzes each image and creates a unique, descriptive filename</div>
+        <div class="toggle-label">Auto-generate SEO filenames + alt text with AI</div>
+        <div class="toggle-sub">Claude analyzes each image and creates a descriptive filename and ready-to-copy alt text</div>
       </div>
     </div>
     <div class="ai-context-wrap" id="ai-context-wrap">
       <textarea id="ai-context" placeholder="Add context to improve filenames e.g. 'design-build remodeler in Colorado Springs, kitchen and bathroom renovations'"></textarea>
-      <div class="ai-hint">Claude will analyze each image and combine your context with what it sees to generate keywords-rich filenames like <strong>colorado-springs-kitchen-remodel-white-cabinets.webp</strong></div>
+      <div class="ai-hint">Claude will analyze each image and combine your context with what it sees to generate keyword-rich filenames like <strong>colorado-springs-kitchen-remodel-white-cabinets.webp</strong> and concise alt text ready for your CMS.</div>
     </div>
   </div>
 
@@ -541,6 +599,7 @@
   let files = [];
   let processedBlobs = [];
   let aiNames = [];
+  let altTexts = [];
   let resizeMode = 'width';
   let selectedFormat = 'webp';
 
@@ -567,13 +626,13 @@
   apiKeyInput.addEventListener('input', () => {
     const val = apiKeyInput.value.trim();
     if (val.startsWith('sk-ant-')) {
-      apiStatus.textContent = 'API key set — AI naming ready';
+      apiStatus.textContent = 'API key set — AI naming & alt text ready';
       apiStatus.className = 'api-status set';
     } else if (val.length > 0) {
       apiStatus.textContent = 'Key format looks off (should start with sk-ant-)';
       apiStatus.className = 'api-status unset';
     } else {
-      apiStatus.textContent = 'Not set — AI naming disabled';
+      apiStatus.textContent = 'Not set — AI naming & alt text disabled';
       apiStatus.className = 'api-status unset';
     }
   });
@@ -639,6 +698,7 @@
     });
     processedBlobs = [];
     aiNames = [];
+    altTexts = [];
     renderQueue();
     processBtn.disabled = files.length === 0;
     clearBtn.style.display = files.length ? 'inline-block' : 'none';
@@ -657,29 +717,63 @@
       const url = URL.createObjectURL(f);
       const blob = processedBlobs[i];
       const aiName = aiNames[i];
+      const altText = altTexts[i];
       const statusClass = blob ? 'status-done' : 'status-ready';
       const statusText = blob ? '✓ Done — ' + formatSize(blob.size) : 'Ready';
       const saving = blob ? Math.round((1 - blob.size / f.size) * 100) : null;
+
+      // Alt text row — show if AI is on and processing happened
+      const altRowVisible = (altText !== undefined && altText !== null) || (blob && aiToggle.checked && apiKeyInput.value.trim().startsWith('sk-ant-'));
+      const altDisplay = altText === '' ? 'Generating...' : (altText || '');
+      const isGenerating = altText === '';
+
       return `<div class="queue-item${blob ? ' done' : ''}" id="qi-${i}">
-        <img class="queue-thumb" src="${url}" alt="">
-        <div class="queue-info">
-          <div class="queue-name">${f.name}</div>
-          <div class="queue-meta">
-            <span>${formatSize(f.size)} original</span>
-            ${blob ? `<span style="color:var(--success)">→ ${formatSize(blob.size)} (${saving}% saved)</span>` : ''}
+        <div class="queue-item-main">
+          <img class="queue-thumb" src="${url}" alt="">
+          <div class="queue-info">
+            <div class="queue-name">${f.name}</div>
+            <div class="queue-meta">
+              <span>${formatSize(f.size)} original</span>
+              ${blob ? `<span style="color:var(--success)">→ ${formatSize(blob.size)} (${saving}% saved)</span>` : ''}
+            </div>
+            ${aiName ? `<div class="queue-ai-name">✦ ${aiName}</div>` : ''}
           </div>
-          ${aiName ? `<div class="queue-ai-name">✦ ${aiName}</div>` : ''}
+          <span class="queue-status ${statusClass}" id="qs-${i}">${statusText}</span>
+          <button class="remove-btn" onclick="removeFile(${i})">×</button>
         </div>
-        <span class="queue-status ${statusClass}" id="qs-${i}">${statusText}</span>
-        <button class="remove-btn" onclick="removeFile(${i})">×</button>
+        ${altRowVisible ? `
+        <div class="alt-text-row visible" id="alt-row-${i}">
+          <span class="alt-text-label">Alt text</span>
+          <div class="alt-text-content${isGenerating ? ' generating' : ''}" id="alt-content-${i}" contenteditable="${!isGenerating}">${altDisplay}</div>
+          <button class="copy-alt-btn" id="copy-btn-${i}" onclick="copyAlt(${i})" ${isGenerating ? 'disabled' : ''}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 8V2a1 1 0 011-1h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Copy
+          </button>
+        </div>` : ''}
       </div>`;
     }).join('');
   }
+
+  window.copyAlt = function(i) {
+    const el = document.getElementById(`alt-content-${i}`);
+    const btn = document.getElementById(`copy-btn-${i}`);
+    if (!el || !btn) return;
+    const text = el.innerText.trim();
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 8V2a1 1 0 011-1h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Copy`;
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  };
 
   window.removeFile = function(i) {
     files.splice(i, 1);
     processedBlobs.splice(i, 1);
     aiNames.splice(i, 1);
+    altTexts.splice(i, 1);
     renderQueue();
     processBtn.disabled = files.length === 0;
     clearBtn.style.display = files.length ? 'inline-block' : 'none';
@@ -687,7 +781,7 @@
   };
 
   clearBtn.addEventListener('click', () => {
-    files = []; processedBlobs = []; aiNames = [];
+    files = []; processedBlobs = []; aiNames = []; altTexts = [];
     renderQueue();
     processBtn.disabled = true;
     clearBtn.style.display = 'none';
@@ -734,21 +828,31 @@
     });
   }
 
-  // AI naming via Claude API
-  async function getAIFileName(file, context) {
+  // AI naming + alt text via Claude API (single call for both)
+  async function getAIData(file, context) {
     const apiKey = apiKeyInput.value.trim();
-    if (!apiKey || !aiToggle.checked) return null;
+    if (!apiKey || !aiToggle.checked) return { name: null, alt: null };
     try {
       const base64 = await fileToBase64(file);
       const mediaType = file.type || 'image/jpeg';
       const contextNote = context ? `Context about these images: ${context}. ` : '';
-      const prompt = `${contextNote}Look at this image and generate a single SEO-optimized filename (no extension, use hyphens, lowercase, 4-8 words). Make it descriptive of what you actually see in the image. Include relevant keywords from the context if applicable. Return ONLY the filename, nothing else.`;
+      const prompt = `${contextNote}Look at this image and return ONLY a JSON object with two fields:
+1. "filename": An SEO-optimized filename (no extension, hyphens, lowercase, 4-8 words). Descriptive of what you actually see. Include relevant keywords from context if applicable.
+2. "alt": Concise alt text for this image (1-2 sentences, under 125 characters, descriptive and useful for screen readers and SEO). Include location/context keywords naturally if relevant.
+
+Return ONLY valid JSON, no explanation. Example: {"filename":"colorado-springs-white-kitchen-remodel","alt":"Modern white kitchen renovation with quartz countertops in Colorado Springs home"}`;
+
       const res = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
         body: JSON.stringify({
           model: 'claude-sonnet-4-20250514',
-          max_tokens: 60,
+          max_tokens: 120,
           messages: [{ role: 'user', content: [
             { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
             { type: 'text', text: prompt }
@@ -757,10 +861,13 @@
       });
       const data = await res.json();
       const raw = data?.content?.[0]?.text?.trim() || '';
-      return raw.replace(/[^a-z0-9-]/gi, '-').replace(/-+/g, '-').toLowerCase().replace(/^-|-$/g, '');
+      const parsed = JSON.parse(raw);
+      const name = (parsed.filename || '').replace(/[^a-z0-9-]/gi, '-').replace(/-+/g, '-').toLowerCase().replace(/^-|-$/g, '');
+      const alt = (parsed.alt || '').trim();
+      return { name, alt };
     } catch (e) {
-      console.error('AI naming error:', e);
-      return null;
+      console.error('AI data error:', e);
+      return { name: null, alt: null };
     }
   }
 
@@ -773,12 +880,28 @@
     });
   }
 
+  // Update a single queue item's alt text live (without full re-render)
+  function updateAltTextLive(i, text) {
+    const contentEl = document.getElementById(`alt-content-${i}`);
+    const copyBtn = document.getElementById(`copy-btn-${i}`);
+    if (contentEl) {
+      contentEl.textContent = text;
+      contentEl.classList.remove('generating');
+      contentEl.contentEditable = 'true';
+    }
+    if (copyBtn) {
+      copyBtn.disabled = false;
+      copyBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 8V2a1 1 0 011-1h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Copy`;
+    }
+  }
+
   // Main process
   processBtn.addEventListener('click', async () => {
     processBtn.disabled = true;
     processBtn.textContent = 'Processing...';
     processedBlobs = [];
     aiNames = [];
+    altTexts = [];
     downloadBtn.style.display = 'none';
     statsRow.style.display = 'none';
     progressWrap.style.display = 'block';
@@ -786,6 +909,11 @@
     const context = document.getElementById('ai-context').value.trim();
     const useAI = aiToggle.checked && apiKeyInput.value.trim().startsWith('sk-ant-');
     let totalOrig = 0, totalNew = 0;
+
+    // Pre-fill altTexts with empty strings to trigger the alt row rendering
+    if (useAI) {
+      for (let k = 0; k < files.length; k++) altTexts[k] = '';
+    }
 
     for (let i = 0; i < files.length; i++) {
       const pct = Math.round((i / files.length) * 100);
@@ -801,14 +929,20 @@
       totalNew += blob.size;
 
       if (useAI) {
-        if (statusEl) { statusEl.textContent = 'AI naming...'; statusEl.className = 'queue-status status-naming'; }
-        const name = await getAIFileName(files[i], context);
+        if (statusEl) { statusEl.textContent = 'AI analyzing...'; statusEl.className = 'queue-status status-naming'; }
+        altTexts[i] = '';
+        renderQueue(); // show skeleton alt row
+        const { name, alt } = await getAIData(files[i], context);
         aiNames.push(name);
+        altTexts[i] = alt || '';
+        renderQueue();
+        // Smooth live update without full re-render flicker
+        if (alt) updateAltTextLive(i, alt);
       } else {
         aiNames.push(null);
+        altTexts.push(null);
+        renderQueue();
       }
-
-      renderQueue();
     }
 
     progressFill.style.width = '100%';
